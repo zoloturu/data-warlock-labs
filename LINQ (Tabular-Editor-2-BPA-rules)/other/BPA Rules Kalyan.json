@@ -1,0 +1,95 @@
+[
+  {
+    "ID": "APPLY_FORMAT_STRING_MEASURES",
+    "Name": "Provide format string for visible numeric measures",
+    "Category": "Formatting",
+    "Description": "Visible measures should have their Format String property assigned",
+    "Severity": 2,
+    "Scope": "Measure, DataColumn, CalculatedColumn",
+    "Expression": "IsVisible\nand string.IsNullOrWhitespace(FormatString)\nand (DataType = \"Int64\" or DataType = \"DateTime\" or DataType = \"Double\" or DataType = \"Decimal\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "META_SUMMARIZE_NONE",
+    "Name": "Don't summarize numeric columns",
+    "Category": "Metadata",
+    "Description": "Set the SummarizeBy property of all visible numeric columns to \"None\", to avoid unintentional summarization in client tools. Create measures for columns that are supposed to be summarized.",
+    "Severity": 1,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "IsHidden = false and Table.IsHidden = false and SummarizeBy <> \"None\" and (DataType = \"Double\" or DataType = \"Decimal\" or DataType = \"Int64\")",
+    "FixExpression": "SummarizeBy = AggregateFunction.None",
+    "CompatibilityLevel": 0
+  },
+  {
+    "ID": "LAYOUT_COLUMNS_HIERARCHIES_DF",
+    "Name": "Organize columns and hierarchies in display folders",
+    "Category": "Model Layout",
+    "Description": "Tables with more than 10 visible columns and/or hierarchies should have them organized in display folders for improved usability.",
+    "Severity": 1,
+    "Scope": "Table",
+    "Expression": "not IsHidden and \n   (Columns.Count(not IsHidden and string.IsNullOrEmpty(DisplayFolder)) +\n    Hierarchies.Count(not IsHidden and string.IsNullOrEmpty(DisplayFolder))\n) > 1",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "LAYOUT_MEASURES_DF",
+    "Name": "Organize measures in display folders",
+    "Category": "Model Layout",
+    "Description": "Tables with more than 10 visible measures should have them organized in display folders for improved usability",
+    "Severity": 1,
+    "Scope": "Table",
+    "Expression": "not IsHidden and Measures.Count(not IsHidden and string.IsNullOrEmpty(DisplayFolder)) > 1",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "LAYOUT_HIDE_FK_COLUMNS",
+    "Name": "Hide foreign key columns",
+    "Category": "Model Layout",
+    "Description": "Columns used on the Many side of a relationship should be hidden, as the related (dimension) table is likely the best place to apply a filter context.",
+    "Severity": 1,
+    "Scope": "DataColumn",
+    "Expression": "Model.Relationships.Any(Name.EndsWith(\"Key\")) OR Model.Relationships.Any(Name.EndsWith(\"KEY\")) and not IsHidden and not Table.IsHidden",
+    "FixExpression": "IsHidden = true",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "DISABLE_AUTO_TIME_INTELLIGENCE",
+    "Name": "Disable auto time intelligence",
+    "Category": "Performance",
+    "Description": "Navigate to Power BI Desktop current file properties and disable the setting Auto date/time in Data Load. Note: To disable for all new files created in Power BI Desktop disbale the setting Auto date/time for new files in the Global settings Data Load.",
+    "Severity": 1,
+    "Scope": "Model",
+    "Expression": "Tables.Any(Name.StartsWith(\"LocalDateTable_\")) ",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "PERF_UNUSED_COLUMNS",
+    "Name": "Hide used columns in Measures",
+    "Category": "Performance",
+    "Description": " columns, which do not have any dependencies, are  used in any relationships, not used in any hierarchies and not used as the SortByColumn for other columns and used in Measures, will likely not be used by clients and thus take up unnecessary space. Consider removing the columns from the model to save space and improve processing time.",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "IsVisible\n\nand ReferencedBy.Count = 1 \n\nand (UsedInRelationships.Any())\n\nand (UsedInSortBy.Any())\n\nand (UsedInHierarchies.Any())\n\nand (UsedInVariations.Any())\nand ReferencedBy.AllMeasures.Any()\n\n",
+    "FixExpression": "IsHidden = true",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "DAX_COLUMNS_FULLY_QUALIFIED",
+    "Name": "Column references should be fully qualified",
+    "Category": "DAX Expressions",
+    "Description": "Using fully qualified column references makes it easier to distinguish between column and measure references, and also helps avoid certain errors.",
+    "Severity": 2,
+    "Scope": "Measure, CalculatedColumn, CalculatedTable, KPI",
+    "Expression": "DependsOn.Any(Key.ObjectType = \"Column\" and Value.Any(not FullyQualified))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "DAX_MEASURES_UNQUALIFIED",
+    "Name": "Measure references should be unqualified",
+    "Category": "DAX Expressions",
+    "Description": "Using unqualified measure references makes it easier to distinguish between column and measure references, and also helps avoid certain errors.",
+    "Severity": 2,
+    "Scope": "Measure, CalculatedColumn, CalculatedTable, KPI",
+    "Expression": "DependsOn.Any(Key.ObjectType = \"Measure\" and Value.Any(FullyQualified))",
+    "CompatibilityLevel": 1200
+  }
+]

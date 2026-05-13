@@ -1,0 +1,160 @@
+[
+  {
+    "ID": "HIDE_FOREIGN_KEY_COLUMNS",
+    "Name": "Hide foreign key columns",
+    "Category": "Formatting",
+    "Description": "Columns used on the Many side of a relationship should be hidden, as the related (dimension) table is likely the best place to apply a filter context.",
+    "Severity": 1,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "IsVisible and Model.Relationships.Any(FromColumn = outerIt)",
+    "FixExpression": "IsHidden = true",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "OBJECTS_SHOULD_NOT_START_OR_END_WITH_A_SPACE",
+    "Name": "Objects should not start or end with a space",
+    "Category": "Formatting",
+    "Description": "Unintentionally leaving a trailing space in an object name is a common occurrence when copying/duplicating objects.",
+    "Severity": 1,
+    "Scope": "Model, Table, Measure, Hierarchy, Perspective, Partition, DataColumn, CalculatedColumn",
+    "Expression": "Name.StartsWith(\" \") or Name.EndsWith(\" \")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MARK_PRIMARY_KEYS",
+    "Name": "Mark primary keys",
+    "Category": "Formatting",
+    "Description": "Set the 'Key' property to 'True' for primary key columns within the column properties.",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "UsedInRelationships.Any(ToTable.Name == current.Table.Name and ToColumn.Name == current.Name and ToCardinality == \"One\")\r\n\nand\r\n\nIsKey == false\r\nand\r\ncurrent.Table.DataCategory != \"Time\"",
+    "FixExpression": "IsKey = true",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "HIDE_NUMERIC_COLUMNS_USED_IN_MEASURES",
+    "Name": "Hide numeric columns used in measures",
+    "Category": "Formatting",
+    "Description": "Numeric columns that are already used in DAX measures should be hidden to prevent users from accidentally creating implicit measures (SUM, COUNT, etc.) in reports. Users should use the explicit measures instead for consistent calculations.",
+    "Severity": 1,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "IsVisible and (DataType = \"Double\" or DataType = \"Int64\" or DataType = \"Decimal\") and ReferencedBy.Measures.Any()",
+    "FixExpression": "IsHidden = true",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_UNDERSCORES_IN_NAMES",
+    "Name": "Avoid underscores in object names",
+    "Category": "Formatting",
+    "Description": "Object names should use spaces instead of underscores for better readability in reports. Replace 'Sales_Amount' with 'Sales Amount'.",
+    "Severity": 1,
+    "Scope": "Table, Measure, DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "Name.Contains(\"_\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_QTY_INSTEAD_OF_QUANTITY",
+    "Name": "Use 'Qty' instead of 'Quantity' in names",
+    "Category": "Formatting",
+    "Description": "For shorter and more consistent naming, use 'Qty' instead of 'Quantity' in column and measure names.",
+    "Severity": 1,
+    "Scope": "Measure, DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "Name.IndexOf(\"Quantity\", StringComparison.OrdinalIgnoreCase) >= 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_AMT_INSTEAD_OF_AMOUNT",
+    "Name": "Use 'Amt' instead of 'Amount' in names",
+    "Category": "Formatting",
+    "Description": "For shorter and more consistent naming, use 'Amt' instead of 'Amount' in column and measure names.",
+    "Severity": 1,
+    "Scope": "Measure, DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "Name.IndexOf(\"Amount\", StringComparison.OrdinalIgnoreCase) >= 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_SHOULD_HAVE_FORMAT_STRING",
+    "Name": "All visible measures should have a format string",
+    "Category": "Formatting",
+    "Description": "Visible measures should have their format string property assigned.",
+    "Severity": 3,
+    "Scope": "Measure",
+    "Expression": "not IsHidden \r\nand not Table.IsHidden \r\nand string.IsNullOrWhitespace(FormatString)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_BOOLEAN_SHOULD_HAVE_FORMAT_STRING",
+    "Name": "Boolean measures should have a format string",
+    "Category": "Formatting",
+    "Description": "Boolean measures should have an explicit FormatString property set to ensure consistent formatting in reports.",
+    "Severity": 1,
+    "Scope": "Measure",
+    "Expression": "FormatString = \"\" and DataType = \"Boolean\"",
+    "FixExpression": "FormatString = \"\\\"TRUE\\\";\\\"TRUE\\\";\\\"FALSE\\\"\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_AND_COLUMNS_DATETIME_SHOULD_HAVE_FORMAT_STRING",
+    "Name": "DateTime measures and columns should have a format string",
+    "Category": "Formatting",
+    "Description": "DateTime measures should have an explicit FormatString property set to ensure consistent formatting in reports.",
+    "Severity": 1,
+    "Scope": "Measure, DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "FormatString = \"\" and DataType = \"DateTime\"",
+    "FixExpression": "FormatString = \"dd-MMM-yy HH:MM:SS\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_PERCENTAGE_SHOULD_HAVE_FORMAT_STRING",
+    "Name": "Percentage measures should have a format string",
+    "Category": "Formatting",
+    "Description": "Percentage measures should have an explicit FormatString property set to ensure consistent formatting in reports.",
+    "Severity": 1,
+    "Scope": "Measure",
+    "Expression": "FormatString.Contains(\"%\") and FormatString <> \"#,0.0%;-#,0.0%;#,0.0%\" and FormatString <> \"#,0.00%;-#,0.00%;#,0.00%\" and FormatString <> \"#,0.000%;-#,0.000%;#,0.000%\" and FormatString <> \"#,0.0000%;-#,0.0000%;#,0.0000%\"",
+    "FixExpression": "FormatString = \"#,0.0%;-#,0.0%;#,0.0%\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_INT_SHOULD_HAVE_FORMAT_STRING",
+    "Name": "Integer measures should have a format string",
+    "Category": "Formatting",
+    "Description": "Integer measures should have an explicit FormatString property set to ensure consistent formatting in reports.",
+    "Severity": 1,
+    "Scope": "Measure",
+    "Expression": "FormatString = \"\" and DataType = \"Int64\"",
+    "FixExpression": "FormatString = \"#,0\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_DECIMAL_SHOULD_HAVE_FORMAT_STRING",
+    "Name": "Decimal measures should have a format string",
+    "Category": "Formatting",
+    "Description": "Decimal measures should have an explicit FormatString property set to ensure consistent formatting in reports.",
+    "Severity": 1,
+    "Scope": "Measure",
+    "Expression": "FormatString = \"\" and (DataType = \"Double\" or DataType = \"Decimal\")",
+    "FixExpression": "FormatString = \"#,0.00\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "NAMES_SHOULD_BE_TITLE_CASE",
+    "Name": "Object names should be Title Case",
+    "Category": "Formatting",
+    "Description": "Table, Column, and measure names should follow Title Case naming convention (start with an uppercase letter). For example, use 'Sales Amount' instead of 'sales amount'.",
+    "Severity": 1,
+    "Scope": "Table, Measure, DataColumn, CalculatedColumn, CalculatedTable, CalculatedTableColumn",
+    "Expression": "Name.Length > 0 and char.IsLower(Name[0])",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_INCOMPLETE_MEASURE_NAMES",
+    "Name": "Avoid incomplete measure names",
+    "Category": "Formatting",
+    "Description": "Measure names containing 'Measure' or 'Test' indicate incomplete development. Rename measures to reflect their actual purpose before deployment.",
+    "Severity": 2,
+    "Scope": "Measure",
+    "Expression": "Name.IndexOf(\"Measure\", StringComparison.OrdinalIgnoreCase) >= 0 or Name.IndexOf(\"Test\", StringComparison.OrdinalIgnoreCase) >= 0",
+    "CompatibilityLevel": 1200
+  }
+]

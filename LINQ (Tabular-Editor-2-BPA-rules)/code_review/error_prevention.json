@@ -1,0 +1,82 @@
+[
+  {
+    "ID": "COLUMN_REFERENCES_SHOULD_BE_QUALIFIED",
+    "Name": "Column references in calculated columns or measures should be fully qualified",
+    "Category": "Error Prevention",
+    "Description": "Using fully qualified column references makes it easier to distinguish between column and measure references, and also helps avoid certain errors. When referencing a column in DAX, first specify the table name, then specify the column name in square brackets.\r\nReference: https://www.elegantbi.com/post/top10bestpractices",
+    "Severity": 2,
+    "Scope": "Measure, KPI, TablePermission, CalculationItem",
+    "Expression": "DependsOn.Any(Key.ObjectType = \"Column\" and Value.Any(not FullyQualified))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURE_REFERENCES_SHOULD_BE_UNQUALIFIED",
+    "Name": "Measure references should be unqualified",
+    "Category": "Error Prevention",
+    "Description": "Using unqualified measure references makes it easier to distinguish between column and measure references, and also helps avoid certain errors. When referencing a measure using DAX, do not specify the table name. Use only the measure name in square brackets.\r\nReference: https://www.elegantbi.com/post/top10bestpractices",
+    "Severity": 2,
+    "Scope": "Measure, CalculatedColumn, CalculatedTable, KPI, CalculationItem",
+    "Expression": "DependsOn.Any(Key.ObjectType = \"Measure\" and Value.Any(FullyQualified))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_THE_DIVIDE_FUNCTION_FOR_DIVISION",
+    "Name": "Use DIVIDE function instead of division operator",
+    "Category": "Error Prevention",
+    "Description": "Avoid using the division operator (/) in DAX expressions. Use the DIVIDE function instead, which handles division by zero gracefully and returns a blank or alternate result. Example: Replace 'A / B' with 'DIVIDE(A, B)'.",
+    "Severity": 2,
+    "Scope": "Measure, CalculatedColumn, CalculatedTable, CalculationItem",
+    "Expression": "RegEx.IsMatch(Expression,\"\\]\\s*\\/(?!\\/)(?!\\*)\")\r\nor\r\nRegEx.IsMatch(Expression,\"\\)\\s*\\/(?!\\/)(?!\\*)\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_SPECIAL_CHARACTERS_IN_NAMES",
+    "Name": "Avoid special characters in object names",
+    "Category": "Error Prevention",
+    "Description": "Object names should not contain special characters that can cause issues in DAX expressions or Power Query. Avoid: / \\ @ # $ % & * ! ? < > = + - \" ' : ; | [ ] { } ( ). Use spaces and alphanumeric characters only.",
+    "Severity": 2,
+    "Scope": "Table, Measure, DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "Name.Contains(\"/\") or Name.Contains(\"\\\\\") or Name.Contains(\"@\") or Name.Contains(\"#\") or Name.Contains(\"$\") or Name.Contains(\"%\") or Name.Contains(\"&\") or Name.Contains(\"*\") or Name.Contains(\"!\") or Name.Contains(\"?\") or Name.Contains(\"<\") or Name.Contains(\">\") or Name.Contains(\"=\") or Name.Contains(\"+\") or Name.Contains(\"-\") or Name.Contains(\":\") or Name.Contains(\";\") or Name.Contains(\"|\") or Name.Contains(\"[\") or Name.Contains(\"]\") or Name.Contains(\"{\") or Name.Contains(\"}\") or Name.Contains(\"(\") or Name.Contains(\")\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "EXPRESSION_RELIANT_OBJECTS_MUST_HAVE_AN_EXPRESSION",
+    "Name": "Expression-reliant objects must have an expression",
+    "Category": "Error Prevention",
+    "Description": "Calculated columns, calculation items and measures must have an expression. Without an expression, these objects will not show any values.",
+    "Severity": 2,
+    "Scope": "Measure, CalculatedColumn, CalculatedTable, CalculationItem",
+    "Expression": "string.IsNullOrWhiteSpace(Expression)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_THE_USERELATIONSHIP_FUNCTION_AND_RLS_AGAINST_THE_SAME_TABLE",
+    "Name": "Avoid the USERELATIONSHIP function and RLS against the same table",
+    "Category": "Error Prevention",
+    "Description": "The USERELATIONSHIP function may not be used against a table which also leverages row-level security (RLS). This will generate an error when using the particular measure in a visual. This rule will highlight the table which is used in a measure's USERELATIONSHIP function as well as RLS.\r\n\r\nReference: https://blog.crossjoin.co.uk/2013/05/10/userelationship-and-tabular-row-security/",
+    "Severity": 3,
+    "Scope": "Table, CalculatedTable",
+    "Expression": "Model.AllMeasures.Any(RegEx.IsMatch(Expression,\"(?i)USERELATIONSHIP\\s*\\(\\s*.+?(?=])\\]\\s*,\\s*'*\" + current.Name + \"'*\\[\"))\r\nand\r\nRowLevelSecurity.Any(it <> null)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "RELATIONSHIP_COLUMNS_SAME_DATA_TYPE",
+    "Name": "Relationship columns should be of the same data type",
+    "Category": "Error Prevention",
+    "Description": "Columns used in a relationship should be of the same data type. Ideally, they will be of integer data type (see the related rule '[Formatting] Relationship columns should be of integer data type'). Having columns within a relationship which are of different data types may lead to various issues.",
+    "Severity": 3,
+    "Scope": "Relationship",
+    "Expression": "FromColumn.DataType != ToColumn.DataType",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_INVALID_DESCRIPTION_CHARACTERS",
+    "Name": "Avoid invalid characters in descriptions",
+    "Category": "Error Prevention",
+    "Description": "This rule identifies if a description for a given object in your model (i.e. table/column/measure) which contains an invalid character. Invalid characters will cause an error when deploying the model (and failure to deploy). This rule has a fix expression which converts the invalid character into a space, resolving the issue.",
+    "Severity": 3,
+    "Scope": "Table, Measure, Hierarchy, Level, Perspective, Partition, DataColumn, CalculatedColumn, CalculatedTable, CalculatedTableColumn, KPI, ModelRole, CalculationGroup, CalculationItem",
+    "Expression": "Description.ToCharArray().Any(char.IsControl(it) and !char.IsWhiteSpace(it))",
+    "CompatibilityLevel": 1200
+  }
+]
