@@ -1,0 +1,13 @@
+table 'Calendar'
+  isHidden
+  lineageTag: 24d77341-cd4c-474c-8822-b2a8d1671549
+
+  partition 'Calendar' =
+    expression:
+      let
+          Source = Calendar.Dates(#date(2023, 1, 1), 365, #duration(1, 0, 0, 0)),
+          #"Converted to Table" = Table.FromList(Source, Splitter.SplitByNothing(), null, null, ExtraColumn.ColumnLevelName),
+          #"Renamed Columns" = Table.RenameColumns(#"Converted to Table", {{"Column1", "Date"}}),
+          #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns", {{"Date", type date}})
+      in
+          #"Changed Type"

@@ -1,0 +1,9 @@
+Sale Number by Customer =
+CALCULATE (
+    COUNTROWS ( Sales ),
+    FILTER (
+        Sales,
+        Sales[CustomerID] = EARLIER ( Sales[CustomerID] )
+            && Sales[Date] <= EARLIER ( Sales[Date] )
+    )
+)

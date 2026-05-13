@@ -1,0 +1,4 @@
+relationship 'Sales-Calendar'
+  isactive
+  fromColumn: 'Sales'[DateKey]
+  toColumn: 'Calendar'[DateKey]

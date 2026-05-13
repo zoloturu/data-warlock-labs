@@ -1,0 +1,28 @@
+DEFINE
+	VAR __roles = SELECTCOLUMNS(
+						INFO.ROLES(),
+						"RoleID", [ID],
+						"RoleName", [Name]
+				  )
+	
+	VAR __members = SELECTCOLUMNS(
+						INFO.ROLEMEMBERSHIPS(),
+						"RoleID", [RoleID],
+						"MemberName", [MemberName],
+						"IdentityProvider", [IdentityProvider],
+						"MemberType", [MemberType]
+					)
+
+	VAR __result =  SELECTCOLUMNS(
+
+			            NATURALLEFTOUTERJOIN( 
+			                __roles,
+			                __members
+			            ),
+			            "RoleName", [RoleName],
+			            "MemberName", [MemberName],
+			            "MemberType", [MemberType],
+			            "IdentityProvider", [IdentityProvider]
+			         )
+EVALUATE
+	__result

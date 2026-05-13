@@ -1,0 +1,18 @@
+let table1 = capacitySummary | where data.capacitySku == "F64";
+let table2 = capacitySummary | where data.capacitySku == "F128";
+union withsource=OriginTable table1, table2
+| extend CapacityId = toguid(data.capacityId)
+| extend OriginTable2 = iif(OriginTable == "union_arg0", "table1", "table2")
+| lookup(CapacityLookup) on CapacityId
+| distinct bin(['time'], 1h), OriginTable2, CapacityName
+
+let table1 = capacitySummary 
+    | where data.capacitySku == "F64" 
+    | extend Source = "Small_Capacity";
+let table2 = capacitySummary 
+    | where data.capacitySku == "F128" 
+    | extend Source = "Large_Capacity";
+union table1, table2
+| extend CapacityId = toguid(data.capacityId)
+| lookup (CapacityLookup) on CapacityId
+| distinct bin(['time'], 1h), Source, CapacityName

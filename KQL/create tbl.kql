@@ -1,0 +1,8 @@
+.set-or-replace CapacityLookup  <|
+  datatable(Id:int, CapacityId:guid, CapacityName:string)
+  [
+    1, guid(897f4640-b72a-4142-83cc-1bd85c193cdb), "ENT",
+    2, guid(1ba1c71a-9213-4eef-b530-234aa022a5c4), "BC"
+  ]
+
+.show table capacity schema as json 

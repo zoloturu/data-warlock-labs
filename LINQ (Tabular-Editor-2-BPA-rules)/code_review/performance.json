@@ -1,0 +1,224 @@
+[
+  {
+    "ID": "DISABLE_AUTO_DATE/TIME",
+    "Name": "Disable auto date/time",
+    "Category": "Performance",
+    "Description": "Provide your own Calendar tables instead of relying on Power BI Desktop's built-in auto date/time feature (go to File > Options and settings > Options > Current File > Data Load and remove the checkmark from \"Auto date/time\").",
+    "Severity": 3,
+    "Scope": "Model",
+    "Expression": "Tables.Any(HasAnnotation(\"__PBI_LocalDateTable\"))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_DATETIME_COLUMNS_IMPORT_MODE",
+    "Name": "Avoid DateTime columns - split into Date and Time (Import mode)",
+    "Category": "Performance",
+    "Description": "DateTime columns should be split into two separate columns (Date and Time) to reduce granularity and improve performance. High cardinality DateTime columns increase model size and slow down queries. Important for Import mode.",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "DataType = \"DateTime\" and Table.Partitions.Any(Mode = \"Import\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_DATETIME_COLUMNS_DQ_MODE",
+    "Name": "Avoid DateTime columns - split into Date and Time (DirectQuery mode)",
+    "Category": "Performance",
+    "Description": "DateTime columns should be split into two separate columns (Date and Time) to reduce granularity and improve performance. High cardinality DateTime columns increase model size and slow down queries. Recommended for DirectQuery mode.",
+    "Severity": 3,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "DataType = \"DateTime\" and Table.Partitions.Any(Mode = \"DirectQuery\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_CALCULATED_TABLES",
+    "Name": "Avoid calculated DAX tables",
+    "Category": "Performance",
+    "Description": "Calculated tables are created using DAX expressions and are computed during model refresh, which negatively impacts performance and increases memory usage. Instead, move the logic to the data source (SQL, Power Query) to improve processing time and reduce model size.",
+    "Severity": 2,
+    "Scope": "CalculatedTable",
+    "Expression": "1 = 1",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_CALCULATED_COLUMNS",
+    "Name": "Avoid calculated columns",
+    "Category": "Performance",
+    "Description": "Calculated columns are computed using DAX during model refresh and are stored in memory, increasing model size and processing time. Instead, move the calculation logic to the data source (SQL, Power Query) for better performance and reduced memory consumption.",
+    "Severity": 2,
+    "Scope": "CalculatedColumn",
+    "Expression": "1 = 1",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_POWERQUERY_TRANSFORMATIONS",
+    "Name": "Database tables should not have Power Query transformations",
+    "Category": "Performance",
+    "Description": "When using database sources (Snowflake, SQL Server, SAP HANA, Oracle, PostgreSQL, Teradata, DB2, etc.), avoid Power Query transformations (Table.AddColumn, Table.SelectRows, etc.). All transformations should be pushed down to the database using native SQL queries. Note: Table.SelectRows may be acceptable if used for incremental refresh (RangeStart/RangeEnd).",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "(Expression.IndexOf(\"Snowflake.Databases\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sql.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sql.Databases\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"SapHana.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Access.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"AnalysisServices.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"AnalysisServices.Databases\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"DB2.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Informix.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Odbc.DataSource\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Odbc.Query\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"OleDb.DataSource\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"OleDb.Query\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Oracle.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"PostgreSQL.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sybase.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Teradata.Database\", StringComparison.OrdinalIgnoreCase) >= 0) and Expression.IndexOf(\"Table.\", StringComparison.OrdinalIgnoreCase) >= 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_POWERQUERY_STEP_REPETITIONS",
+    "Name": "Avoid repeated Power Query transformation steps",
+    "Category": "Performance",
+    "Description": "Power Query steps of the same type should be consolidated into a single step. For example, multiple Table.RenameColumns, Table.TransformColumnTypes, Table.RemoveColumns, Table.ReorderColumns, Table.TransformColumnNames, or Table.TransformColumns steps should be combined into one step for better readability and performance.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "(Expression.IndexOf(\"Table.RenameColumns\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"Table.RenameColumns\", StringComparison.OrdinalIgnoreCase) != Expression.LastIndexOf(\"Table.RenameColumns\", StringComparison.OrdinalIgnoreCase)) or (Expression.IndexOf(\"Table.TransformColumnTypes\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"Table.TransformColumnTypes\", StringComparison.OrdinalIgnoreCase) != Expression.LastIndexOf(\"Table.TransformColumnTypes\", StringComparison.OrdinalIgnoreCase)) or (Expression.IndexOf(\"Table.RemoveColumns\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"Table.RemoveColumns\", StringComparison.OrdinalIgnoreCase) != Expression.LastIndexOf(\"Table.RemoveColumns\", StringComparison.OrdinalIgnoreCase)) or (Expression.IndexOf(\"Table.ReorderColumns\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"Table.ReorderColumns\", StringComparison.OrdinalIgnoreCase) != Expression.LastIndexOf(\"Table.ReorderColumns\", StringComparison.OrdinalIgnoreCase)) or (Expression.IndexOf(\"Table.TransformColumnNames\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"Table.TransformColumnNames\", StringComparison.OrdinalIgnoreCase) != Expression.LastIndexOf(\"Table.TransformColumnNames\", StringComparison.OrdinalIgnoreCase)) or (Expression.IndexOf(\"Table.TransformColumns\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"Table.TransformColumns\", StringComparison.OrdinalIgnoreCase) != Expression.LastIndexOf(\"Table.TransformColumns\", StringComparison.OrdinalIgnoreCase))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_BIDIRECTIONAL_RELATIONSHIPS",
+    "Name": "Avoid bi-directional relationships",
+    "Category": "Performance",
+    "Description": "Bi-directional cross-filtering can cause performance issues and unexpected results. Active relationships should not use BothDirections filtering. Exception: Many-to-Many relationships may require bi-directional filtering.",
+    "Severity": 1,
+    "Scope": "Relationship",
+    "Expression": "IsActive and CrossFilteringBehavior = CrossFilteringBehavior.BothDirections and not (FromCardinality = \"Many\" and ToCardinality = \"Many\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_SELECT_STAR_IN_TABLES",
+    "Name": "Avoid SELECT * in tables",
+    "Category": "Performance",
+    "Description": "Avoid using 'SELECT *' in SQL queries. Always explicitly specify column names to improve query performance, reduce data transfer, and make the model more maintainable. If columns are added to the source, SELECT * may unexpectedly bring in unwanted data.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "Expression != null and Expression.IndexOf(\"SELECT \", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.Contains(\"*\") and Expression.IndexOf(\"(*)\", StringComparison.OrdinalIgnoreCase) < 0 and Expression.IndexOf(\"( *)\", StringComparison.OrdinalIgnoreCase) < 0 and Expression.IndexOf(\"(* )\", StringComparison.OrdinalIgnoreCase) < 0 and Expression.IndexOf(\"( * )\", StringComparison.OrdinalIgnoreCase) < 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_SELECT_STAR_IN_EXPRESSIONS",
+    "Name": "Avoid SELECT * in shared expressions",
+    "Category": "Performance",
+    "Description": "Avoid using 'SELECT *' in SQL queries within shared expressions. Always explicitly specify column names to improve query performance, reduce data transfer, and make the model more maintainable.",
+    "Severity": 2,
+    "Scope": "Model",
+    "Expression": "Expressions.Any(Expression.IndexOf(\"SELECT \", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.Contains(\"* \") and Expression.IndexOf(\"(*)\", StringComparison.OrdinalIgnoreCase) < 0 and Expression.IndexOf(\"( *)\", StringComparison.OrdinalIgnoreCase) < 0 and Expression.IndexOf(\"(* )\", StringComparison.OrdinalIgnoreCase) < 0 and Expression.IndexOf(\"( * )\", StringComparison.OrdinalIgnoreCase) < 0)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_SNOWFLAKE_SCHEMA",
+    "Name": "Avoid Snowflake schema - use Star schema",
+    "Category": "Performance",
+    "Description": "The model uses Snowflake schema where dimension tables relate to other dimension tables. Consider flattening into a Star schema for better query performance. In a Star schema, all dimension tables connect directly to fact tables without intermediate dimension tables.",
+    "Severity": 2,
+    "Scope": "Model",
+    "Expression": "Relationships.Any(Model.Relationships.Any(FromTable = outerIt.ToTable))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_USING_MANY-TO-MANY_RELATIONSHIPS",
+    "Name": "Avoid using many-to-many relationships",
+    "Category": "Performance",
+    "Description": "Using many-to-many relationships on tables can cause serious query performance degradation.",
+    "Severity": 2,
+    "Scope": "Table",
+    "Expression": "UsedInRelationships.Any(FromCardinality == \"Many\" and ToCardinality == \"Many\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MANY-TO-MANY_RELATIONSHIPS_SHOULD_BE_SINGLE-DIRECTION",
+    "Name": "Many-to-many relationships should be single-direction",
+    "Category": "Performance",
+    "Description": "Many-to-many relationships combined with bi-directional cross-filtering can cause severe performance degradation and ambiguous filter propagation. Use single-direction filtering for many-to-many relationships to ensure predictable query behavior, reduce model ambiguity, and improve DAX calculation performance.",
+    "Severity": 2,
+    "Scope": "Relationship",
+    "Expression": "FromCardinality == \"Many\"\n\r\nand\r\n\nToCardinality == \"Many\"\r\n\nand\r\n\nCrossFilteringBehavior == \"BothDirections\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_FLOATING_POINT_DATA_TYPES",
+    "Name": "Do not use floating point data types",
+    "Category": "Performance",
+    "Description": "The \"Double\" floating point data type should be avoided, as it can result in unpredictable roundoff errors and decreased performance in certain scenarios. Use \"Int64\" or \"Decimal\" where appropriate (but note that \"Decimal\" is limited to 4 digits after the decimal sign).",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "DataType = \"Double\"",
+    "FixExpression": "DataType = DataType.Decimal",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "DISABLE_ATTRIBUTE_HIERACHIES",
+    "Name": "Disable attribute hierachies to decrease processing",
+    "Category": "Performance",
+    "Description": "Disable Attribute hierarchies for hidden collumns. This will ensure faster processing.",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "not IsVisible\nand IsAvailableInMDX\nand not UsedInHierarchies.Any()\nand not UsedInVariations.Any()\nand not UsedInSortBy.Any()",
+    "FixExpression": "IsAvailableInMDX = false",
+    "CompatibilityLevel": 1400
+  },
+  {
+    "ID": "MODEL_SHOULD_HAVE_A_DATE_TABLE",
+    "Name": "Model should have a date table",
+    "Category": "Performance",
+    "Description": "Generally speaking, models should generally have a date table. Models that do not have a date table generally are not taking advantage of features such as time intelligence or may not have a properly structured architecture.",
+    "Severity": 2,
+    "Scope": "Model",
+    "Expression": "Tables.Any(DataCategory == \"Time\" && Columns.Any(IsKey == true && DataType == \"DateTime\")) == false",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "REDUCE_USAGE_OF_LONG-LENGTH_COLUMNS_WITH_HIGH_CARDINALITY",
+    "Name": "Reduce usage of long-length columns with high cardinality",
+    "Category": "Performance",
+    "Description": "It is best to avoid lengthy text columns. This is especially true if the column has many unique values. These types of columns can cause longer processing times, bloated model sizes, as well as slower user queries. Long length is defined as more than 100 characters.",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "Convert.ToInt64(GetAnnotation(\"LongLengthRowCount\")) > 500000",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MODEL_USING_DIRECT_QUERY_AND_NO_AGGREGATIONS",
+    "Name": "Consider using aggregations if using Direct Query in Power BI",
+    "Category": "Performance",
+    "Description": "If using Direct Query in Power BI Premium, you may want to consider using aggregations in order to boost performance.\r\nReference: https://docs.microsoft.com/power-bi/transform-model/desktop-aggregations.",
+    "Severity": 1,
+    "Scope": "Model",
+    "Expression": "Tables.Any(ObjectTypeName == \"Table (DirectQuery)\")\r\nand\r\n\n\nAllColumns.Any(AlternateOf != null) == false\r\nand \r\nDefaultPowerBIDataSourceVersion.ToString() == \"PowerBI_V3\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MINIMIZE_POWER_QUERY_TRANSFORMATIONS",
+    "Name": "Minimize Power Query transformations",
+    "Category": "Performance",
+    "Description": "Minimize Power Query transformations in order to improve model processing performance. It is a best practice to offload these transformations to the data warehouse if possible. Also, please check whether query folding is occurring within your model. Please reference the article below for more information on query folding. Reference: https://docs.microsoft.com/power-query/power-query-folding.",
+    "Severity": 1,
+    "Scope": "Partition",
+    "Expression": "SourceType.ToString() = \"M\" and (Expression.Contains(\"Table.Combine(\") or Expression.Contains(\"Table.Join(\") or Expression.Contains(\"Table.NestedJoin(\") or Expression.Contains(\"Table.AddColumn(\") or Expression.Contains(\"Table.Group(\") or Expression.Contains(\"Table.Sort(\") or Expression.Contains(\"Table.Pivot(\") or Expression.Contains(\"Table.Unpivot(\") or Expression.Contains(\"Table.UnpivotOtherColumns(\") or Expression.Contains(\"Table.Distinct(\") or Expression.Contains(\"Value.NativeQuery\") or Expression.Contains(\"OleDb.Query\") or Expression.Contains(\"Odbc.Query\"))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "REMOVE_REDUNDANT_COLUMNS_IN_RELATED_TABLES",
+    "Name": "Remove redundant columns in related tables",
+    "Category": "Performance",
+    "Description": "Removing unnecessary columns reduces model size and speeds up data loading.",
+    "Severity": 1,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "UsedInRelationships.Any() == false \r\nand\r\nModel.AllColumns.Any(Name == current.Name and Table.Name != current.Table.Name and Table.UsedInRelationships.Any(FromTable.Name == current.Table.Name))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_USING_TIME_INTELLIGENCE_AND_MODEL_IS_USING_DIRECT_QUERY",
+    "Name": "Measures using time intelligence and model is using Direct Query",
+    "Category": "Performance",
+    "Description": "At present, time intelligence functions are known to not perform as well when using Direct Query. If you are having performance issues, you may want to try alternative solutions such as adding columns in the fact table that show previous year or previous month data.",
+    "Severity": 1,
+    "Scope": "Measure, CalculationItem",
+    "Expression": "Model.Tables.Any(ObjectTypeName == \"Table (DirectQuery)\")\r\nand\r\n(\r\nRegEx.IsMatch(Expression,\"CLOSINGBALANCEMONTH\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"CLOSINGBALANCEQUARTER\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"CLOSINGBALANCEYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"DATEADD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"DATESBETWEEN\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"DATESINPERIOD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"DATESMTD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"DATESQTD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"DATESYTD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"ENDOFMONTH\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"ENDOFQUARTER\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"ENDOFYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"FIRSTDATE\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"FIRSTNONBLANK\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"FIRSTNONBLANKVALUE\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"LASTDATE\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"LASTNONBLANK\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"LASTNONBLANKVALUE\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"NEXTDAY\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"NEXTMONTH\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"NEXTQUARTER\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"NEXTYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"OPENINGBALANCEMONTH\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"OPENINGBALANCEQUARTER\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"OPENINGBALANCEYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"PARALLELPERIOD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"PREVIOUSDAY\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"PREVIOUSMONTH\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"PREVIOUSQUARTER\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"PREVIOUSYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"SAMEPERIODLASTYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"STARTOFMONTH\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"STARTOFQUARTER\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"STARTOFYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"TOTALMTD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"TOTALQTD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"TOTALYTD\\s*\\(\")\r\n)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE",
+    "Name": "Relationship columns should be of integer data type",
+    "Category": "Performance",
+    "Description": "It is a best practice for relationship columns to be of integer data type. This applies not only to data warehousing but data modeling as well.",
+    "Severity": 1,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "UsedInRelationships.Any()\n\nand \n\nDataType != DataType.Int64",
+    "CompatibilityLevel": 1200
+  }
+]

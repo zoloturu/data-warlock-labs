@@ -1,0 +1,1 @@
+Filter by List OnPrem is a Power BI custom visual which allows user to filter report based on unlimited list of criteria. The version in repository is free and on-premises.

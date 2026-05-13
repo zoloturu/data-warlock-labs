@@ -1,0 +1,12 @@
+{
+"refresh": {
+"type": "full",
+"applyRefreshPolicy": false,
+"objects": [
+{
+"database": "MyDataset_DS",
+"table": "Data"
+}
+]
+}
+}

@@ -1,0 +1,153 @@
+[
+  {
+    "ID": "DISCOURAGE_IMPLICIT_MEASURES",
+    "Name": "Discourage Implicit Measures",
+    "Category": "Developer Productivity",
+    "Description": "Set 'Discourage Implicit Measures' to True on the Model to prevent users from creating implicit measures (automatic SUM, COUNT, etc.) in client tools. This encourages the use of explicit measures for better control and consistency.",
+    "Severity": 1,
+    "Scope": "Model",
+    "Expression": "DiscourageImplicitMeasures == false",
+    "FixExpression": "DiscourageImplicitMeasures = true",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "DATALIMIT_PARAMETER_EXISTS",
+    "Name": "DataLimit parameter should exist for development",
+    "Category": "Developer Productivity",
+    "Description": "A DataLimit parameter should be defined to limit data during local development (using TOP/LIMIT in queries). This improves refresh performance during development. The parameter should be optional (IsParameterQueryRequired=false), of type Text, and have EnableLoad set to false. Parameter can be named 'DataLimit' or 'pDataLimit'.",
+    "Severity": 1,
+    "Scope": "Model",
+    "Expression": "Tables.Any(Partitions.Any(Expression.IndexOf(\"Snowflake.Databases\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sql.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sql.Databases\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"SapHana.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Access.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"AnalysisServices.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"AnalysisServices.Databases\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"DB2.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Informix.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Odbc.DataSource\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Odbc.Query\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"OleDb.DataSource\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"OleDb.Query\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Oracle.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"PostgreSQL.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sybase.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Teradata.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"MySQL.Database\", StringComparison.OrdinalIgnoreCase) >= 0)) and not Expressions.Any((Name = \"DataLimit\" or Name = \"pDataLimit\") and Expression.IndexOf(\"IsParameterQuery=true\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"IsParameterQueryRequired=false\", StringComparison.OrdinalIgnoreCase) >= 0)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_DUPLICATE_MEASURES",
+    "Name": "No two measures should have the same definition",
+    "Category": "Developer Productivity",
+    "Description": "Two measures with different names and defined by the same DAX expression should be avoided to reduce redundancy.",
+    "Severity": 2,
+    "Scope": "Measure",
+    "Expression": "Model.AllMeasures.Any(Expression.Replace(\" \",\"\").Replace(\"\\n\",\"\").Replace(\"\\r\",\"\").Replace(\"\\t\",\"\") = outerIt.Expression.Replace(\" \",\"\").Replace(\"\\n\",\"\").Replace(\"\\r\",\"\").Replace(\"\\t\",\"\") and it <> outerIt)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_SHOULD_NOT_BE_DIRECT_REFERENCES_OF_OTHER_MEASURES",
+    "Name": "Measures should not be direct references of other measures",
+    "Category": "Developer Productivity",
+    "Description": "This rule identifies measures which are simply a reference to another measure. As an example, consider a model with two measures: [MeasureA] and [MeasureB]. This rule would be triggered for MeasureB if MeasureB's DAX was MeasureB:=[MeasureA]. Such duplicative measures should be removed.",
+    "Severity": 2,
+    "Scope": "Measure",
+    "Expression": "Model.AllMeasures.Any(DaxObjectName == current.Expression)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_PARAMETERS_FOR_NATIVE_QUERY",
+    "Name": "Use parameters for Value.NativeQuery",
+    "Category": "Developer Productivity",
+    "Description": "Value.NativeQuery function should use a Power Query parameter for the query instead of a hardcoded SQL string. This improves maintainability and makes it easier to manage queries across environments.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "Expression.IndexOf(\"Value.NativeQuery\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.Substring(Expression.IndexOf(\"Value.NativeQuery\", StringComparison.OrdinalIgnoreCase)).IndexOf(\", \" + Convert.ToChar(34).ToString()) >= 0 and Expression.Substring(Expression.IndexOf(\"Value.NativeQuery\", StringComparison.OrdinalIgnoreCase)).IndexOf(\", #\" + Convert.ToChar(34).ToString()) < 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_PARAMETERS_FOR_ADODOTNET_QUERY",
+    "Name": "Use parameters for AdoDotNet.Query",
+    "Category": "Developer Productivity",
+    "Description": "AdoDotNet.Query should use a Power Query parameter for the query instead of a hardcoded SQL string. This improves maintainability and makes it easier to manage queries across environments.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "Expression.IndexOf(\"AdoDotNet.Query\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.Substring(Expression.IndexOf(\"AdoDotNet.Query\", StringComparison.OrdinalIgnoreCase)).Substring(Expression.Substring(Expression.IndexOf(\"AdoDotNet.Query\", StringComparison.OrdinalIgnoreCase)).IndexOf(\",\") + 1).IndexOf(\", \" + Convert.ToChar(34).ToString()) >= 0 and Expression.Substring(Expression.IndexOf(\"AdoDotNet.Query\", StringComparison.OrdinalIgnoreCase)).Substring(Expression.Substring(Expression.IndexOf(\"AdoDotNet.Query\", StringComparison.OrdinalIgnoreCase)).IndexOf(\",\") + 1).IndexOf(\", #\" + Convert.ToChar(34).ToString()) < 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_PARAMETERS_FOR_ODBC_QUERY",
+    "Name": "Use parameters for Odbc.Query",
+    "Category": "Developer Productivity",
+    "Description": "Odbc.Query should use a Power Query parameter for the query instead of a hardcoded SQL string. This improves maintainability and makes it easier to manage queries across environments.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "Expression.IndexOf(\"Odbc.Query\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.Substring(Expression.IndexOf(\"Odbc.Query\", StringComparison.OrdinalIgnoreCase)).IndexOf(\", \" + Convert.ToChar(34).ToString()) >= 0 and Expression.Substring(Expression.IndexOf(\"Odbc.Query\", StringComparison.OrdinalIgnoreCase)).IndexOf(\", #\" + Convert.ToChar(34).ToString()) < 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_PARAMETERS_FOR_OLEDB_QUERY",
+    "Name": "Use parameters for OleDb.Query",
+    "Category": "Developer Productivity",
+    "Description": "OleDb.Query should use a Power Query parameter for the query instead of a hardcoded SQL string. This improves maintainability and makes it easier to manage queries across environments.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "Expression.IndexOf(\"OleDb.Query\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.Substring(Expression.IndexOf(\"OleDb.Query\", StringComparison.OrdinalIgnoreCase)).IndexOf(\", \" + Convert.ToChar(34).ToString()) >= 0 and Expression.Substring(Expression.IndexOf(\"OleDb.Query\", StringComparison.OrdinalIgnoreCase)).IndexOf(\", #\" + Convert.ToChar(34).ToString()) < 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_PARAMETERS_FOR_SQL_DATABASE_QUERY",
+    "Name": "Use parameters for SQL database queries",
+    "Category": "Developer Productivity",
+    "Description": "SQL database connections should use a Power Query parameter for the Query option instead of a hardcoded SQL string. This improves maintainability and makes it easier to manage queries across environments.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "(Expression.IndexOf(\"DB2.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Informix.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"MySQL.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Oracle.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"PostgreSQL.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sql.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sybase.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Teradata.Database\", StringComparison.OrdinalIgnoreCase) >= 0) and (Expression.IndexOf(\"SELECT \", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"EXEC \", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"CALL \", StringComparison.OrdinalIgnoreCase) >= 0)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "OBJECTS_SHOULD_HAVE_DESCRIPTIONS",
+    "Name": "Objects should have descriptions",
+    "Category": "Developer Productivity",
+    "Description": "Tables should have descriptions to document their purpose and data source. In Power BI Desktop, go to Model View, select a table, and add a description in the Properties pane.",
+    "Severity": 1,
+    "Scope": "Table",
+    "Expression": "Description = \"\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "CALCULATION_GROUPS_WITH_NO_CALCULATION_ITEMS",
+    "Name": "Calculation groups with no calculation items",
+    "Category": "Developer Productivity",
+    "Description": "Calculation groups have no function unless they have calculation items.",
+    "Severity": 1,
+    "Scope": "CalculationGroup",
+    "Expression": "CalculationItems.Count == 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "POWERQUERY_QUERIES_SHOULD_BE_GROUPED",
+    "Name": "Power Query queries should be organized into groups",
+    "Category": "Developer Productivity",
+    "Description": "Power Query queries should be organized into groups (folders) for better maintainability and organization. In Power Query Editor, right-click and select 'Move To Group' to organize queries. Suggested group names: 'Data' (for data tables), 'Parameters' (for parameters), 'Staging' (for intermediate queries), 'Reference' (for lookup tables), 'Functions' (for reusable M functions).",
+    "Severity": 1,
+    "Scope": "Model",
+    "Expression": "Tables.Any(Partitions.Any(SourceType = \"M\" and QueryGroup = null)) or Expressions.Any(QueryGroup = null and Expression.IndexOf(\"powerbi://\", StringComparison.OrdinalIgnoreCase) < 0)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_SHOULD_HAVE_DISPLAY_FOLDERS",
+    "Name": "Measures should be organized in display folders",
+    "Category": "Developer Productivity",
+    "Description": "All measures should be organized into display folders for better navigation and organization in client tools like Power BI. In Power BI Desktop, go to Model View, click a measure in the Fields pane, select 'Display folder', and type or select a folder name. Suggested folder names: 'Totals', 'Ratios', 'KPIs', 'Time Intelligence', etc.",
+    "Severity": 1,
+    "Scope": "Measure",
+    "Expression": "DisplayFolder = \"\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_IN_SINGLE_TABLE",
+    "Name": "All measures should be in a single dedicated table",
+    "Category": "Developer Productivity",
+    "Description": "All measures should be organized in a single dedicated measures table for better maintainability and organization. Having measures scattered across multiple tables makes the model harder to navigate and maintain.",
+    "Severity": 2,
+    "Scope": "Model",
+    "Expression": "Tables.Count(Measures.Any()) > 1",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MONTH_(AS_A_STRING)_MUST_BE_SORTED",
+    "Name": "Month (as a string) must be sorted",
+    "Category": "Developer Productivity",
+    "Description": "This rule highlights month columns which are strings and are not sorted. If left unsorted, they will sort alphabetically (i.e. April, August...). Make sure to sort such columns so that they sort properly (January, February, March...).",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "Name.ToUpper().Contains(\"MONTH\")\r\nand\r\n! Name.ToUpper().Contains(\"MONTHS\") \r\nand \r\n\n\nDataType == DataType.String \r\nand \r\nSortByColumn == null",
+    "CompatibilityLevel": 1200
+  }
+]

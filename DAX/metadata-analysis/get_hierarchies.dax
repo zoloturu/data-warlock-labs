@@ -1,0 +1,35 @@
+DEFINE
+    VAR __hierarchies = SELECTCOLUMNS(
+    						INFO.HIERARCHIES(),
+    						"HierarchyID",[ID],
+    						"HierarchyName",[Name],
+
+    						"HierarchyDescription",[Description],
+    						"HierarchyDisplayFolder",[DisplayFolder],
+    						"HierarchyHideMembers",[HideMembers]
+    					)
+    						
+    VAR __levels = SELECTCOLUMNS(
+    			   		INFO.LEVELS(),
+    			   		"HierarchyID",[HierarchyID],
+    			   		"HierarchyLevelOrdinal",[Ordinal],
+    			   		"HierarchyLevelName",[Name],
+    			   		"HierarchyLevelDescription",[Description]
+    			   )
+    
+    VAR __result = 
+        SELECTCOLUMNS(
+            NATURALLEFTOUTERJOIN( 
+                __hierarchies,
+                __levels
+            ),
+            "HierarchyName",[HierarchyName],
+            "HierarchyDescription",[HierarchyDescription],
+            "HierarchyDisplayFolder",[HierarchyDisplayFolder],
+            "HierarchyHideMembers", [HierarchyHideMembers],
+            "HierarchyLevelOrdinal", [HierarchyLevelOrdinal],
+            "HierarchyLevelName", [HierarchyLevelName],
+            "HierarchyLevelDescription", [HierarchyLevelDescription]
+        )
+EVALUATE
+    __result

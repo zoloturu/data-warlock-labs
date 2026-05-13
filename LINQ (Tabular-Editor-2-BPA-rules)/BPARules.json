@@ -1,0 +1,613 @@
+[
+  {
+    "ID": "MEASURES_IN_SINGLE_TABLE",
+    "Name": "All measures should be in a single dedicated table",
+    "Category": "Developer Productivity",
+    "Description": "All measures should be organized in a single dedicated measures table for better maintainability and organization. Having measures scattered across multiple tables makes the model harder to navigate and maintain.",
+    "Severity": 2,
+    "Scope": "Model",
+    "Expression": "Tables.Count(Measures.Any()) > 1",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_SHOULD_HAVE_FORMAT_STRING",
+    "Name": "All visible measures should have a format string",
+    "Category": "Formatting",
+    "Description": "Visible measures should have their format string property assigned.",
+    "Severity": 3,
+    "Scope": "Measure",
+    "Expression": "not IsHidden \r\nand not Table.IsHidden \r\nand string.IsNullOrWhitespace(FormatString)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_BIDIRECTIONAL_RELATIONSHIPS",
+    "Name": "Avoid bi-directional relationships",
+    "Category": "Performance",
+    "Description": "Bi-directional cross-filtering can cause performance issues and unexpected results. Active relationships should not use BothDirections filtering. Exception: Many-to-Many relationships may require bi-directional filtering.",
+    "Severity": 1,
+    "Scope": "Relationship",
+    "Expression": "IsActive and CrossFilteringBehavior = CrossFilteringBehavior.BothDirections and not (FromCardinality = \"Many\" and ToCardinality = \"Many\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_CALCULATED_COLUMNS",
+    "Name": "Avoid calculated columns",
+    "Category": "Performance",
+    "Description": "Calculated columns are computed using DAX during model refresh and are stored in memory, increasing model size and processing time. Instead, move the calculation logic to the data source (SQL, Power Query) for better performance and reduced memory consumption.",
+    "Severity": 2,
+    "Scope": "CalculatedColumn",
+    "Expression": "1 = 1",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_CALCULATED_TABLES",
+    "Name": "Avoid calculated DAX tables",
+    "Category": "Performance",
+    "Description": "Calculated tables are created using DAX expressions and are computed during model refresh, which negatively impacts performance and increases memory usage. Instead, move the logic to the data source (SQL, Power Query) to improve processing time and reduce model size.",
+    "Severity": 2,
+    "Scope": "CalculatedTable",
+    "Expression": "1 = 1",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_DATETIME_COLUMNS_DQ_MODE",
+    "Name": "Avoid DateTime columns - split into Date and Time (DirectQuery mode)",
+    "Category": "Performance",
+    "Description": "DateTime columns should be split into two separate columns (Date and Time) to reduce granularity and improve performance. High cardinality DateTime columns increase model size and slow down queries. Recommended for DirectQuery mode.",
+    "Severity": 3,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "DataType = \"DateTime\" and Table.Partitions.Any(Mode = \"DirectQuery\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_DATETIME_COLUMNS_IMPORT_MODE",
+    "Name": "Avoid DateTime columns - split into Date and Time (Import mode)",
+    "Category": "Performance",
+    "Description": "DateTime columns should be split into two separate columns (Date and Time) to reduce granularity and improve performance. High cardinality DateTime columns increase model size and slow down queries. Important for Import mode.",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "DataType = \"DateTime\" and Table.Partitions.Any(Mode = \"Import\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_INCOMPLETE_MEASURE_NAMES",
+    "Name": "Avoid incomplete measure names",
+    "Category": "Formatting",
+    "Description": "Measure names containing 'Measure' or 'Test' indicate incomplete development. Rename measures to reflect their actual purpose before deployment.",
+    "Severity": 2,
+    "Scope": "Measure",
+    "Expression": "Name.IndexOf(\"Measure\", StringComparison.OrdinalIgnoreCase) >= 0 or Name.IndexOf(\"Test\", StringComparison.OrdinalIgnoreCase) >= 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_INVALID_DESCRIPTION_CHARACTERS",
+    "Name": "Avoid invalid characters in descriptions",
+    "Category": "Error Prevention",
+    "Description": "This rule identifies if a description for a given object in your model (i.e. table/column/measure) which contains an invalid character. Invalid characters will cause an error when deploying the model (and failure to deploy). This rule has a fix expression which converts the invalid character into a space, resolving the issue.",
+    "Severity": 3,
+    "Scope": "Table, Measure, Hierarchy, Level, Perspective, Partition, DataColumn, CalculatedColumn, CalculatedTable, CalculatedTableColumn, KPI, ModelRole, CalculationGroup, CalculationItem",
+    "Expression": "Description.ToCharArray().Any(char.IsControl(it) and !char.IsWhiteSpace(it))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_POWERQUERY_STEP_REPETITIONS",
+    "Name": "Avoid repeated Power Query transformation steps",
+    "Category": "Performance",
+    "Description": "Power Query steps of the same type should be consolidated into a single step. For example, multiple Table.RenameColumns, Table.TransformColumnTypes, Table.RemoveColumns, Table.ReorderColumns, Table.TransformColumnNames, or Table.TransformColumns steps should be combined into one step for better readability and performance.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "(Expression.IndexOf(\"Table.RenameColumns\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"Table.RenameColumns\", StringComparison.OrdinalIgnoreCase) != Expression.LastIndexOf(\"Table.RenameColumns\", StringComparison.OrdinalIgnoreCase)) or (Expression.IndexOf(\"Table.TransformColumnTypes\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"Table.TransformColumnTypes\", StringComparison.OrdinalIgnoreCase) != Expression.LastIndexOf(\"Table.TransformColumnTypes\", StringComparison.OrdinalIgnoreCase)) or (Expression.IndexOf(\"Table.RemoveColumns\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"Table.RemoveColumns\", StringComparison.OrdinalIgnoreCase) != Expression.LastIndexOf(\"Table.RemoveColumns\", StringComparison.OrdinalIgnoreCase)) or (Expression.IndexOf(\"Table.ReorderColumns\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"Table.ReorderColumns\", StringComparison.OrdinalIgnoreCase) != Expression.LastIndexOf(\"Table.ReorderColumns\", StringComparison.OrdinalIgnoreCase)) or (Expression.IndexOf(\"Table.TransformColumnNames\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"Table.TransformColumnNames\", StringComparison.OrdinalIgnoreCase) != Expression.LastIndexOf(\"Table.TransformColumnNames\", StringComparison.OrdinalIgnoreCase)) or (Expression.IndexOf(\"Table.TransformColumns\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"Table.TransformColumns\", StringComparison.OrdinalIgnoreCase) != Expression.LastIndexOf(\"Table.TransformColumns\", StringComparison.OrdinalIgnoreCase))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_SELECT_STAR_IN_EXPRESSIONS",
+    "Name": "Avoid SELECT * in shared expressions",
+    "Category": "Performance",
+    "Description": "Avoid using 'SELECT *' in SQL queries within shared expressions. Always explicitly specify column names to improve query performance, reduce data transfer, and make the model more maintainable.",
+    "Severity": 2,
+    "Scope": "Model",
+    "Expression": "Expressions.Any(Expression.IndexOf(\"SELECT \", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.Contains(\"* \") and Expression.IndexOf(\"(*)\", StringComparison.OrdinalIgnoreCase) < 0 and Expression.IndexOf(\"( *)\", StringComparison.OrdinalIgnoreCase) < 0 and Expression.IndexOf(\"(* )\", StringComparison.OrdinalIgnoreCase) < 0 and Expression.IndexOf(\"( * )\", StringComparison.OrdinalIgnoreCase) < 0)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_SELECT_STAR_IN_TABLES",
+    "Name": "Avoid SELECT * in tables",
+    "Category": "Performance",
+    "Description": "Avoid using 'SELECT *' in SQL queries. Always explicitly specify column names to improve query performance, reduce data transfer, and make the model more maintainable. If columns are added to the source, SELECT * may unexpectedly bring in unwanted data.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "Expression != null and Expression.IndexOf(\"SELECT \", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.Contains(\"*\") and Expression.IndexOf(\"(*)\", StringComparison.OrdinalIgnoreCase) < 0 and Expression.IndexOf(\"( *)\", StringComparison.OrdinalIgnoreCase) < 0 and Expression.IndexOf(\"(* )\", StringComparison.OrdinalIgnoreCase) < 0 and Expression.IndexOf(\"( * )\", StringComparison.OrdinalIgnoreCase) < 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_SNOWFLAKE_SCHEMA",
+    "Name": "Avoid Snowflake schema - use Star schema",
+    "Category": "Performance",
+    "Description": "The model uses Snowflake schema where dimension tables relate to other dimension tables. Consider flattening into a Star schema for better query performance. In a Star schema, all dimension tables connect directly to fact tables without intermediate dimension tables.",
+    "Severity": 2,
+    "Scope": "Model",
+    "Expression": "Relationships.Any(Model.Relationships.Any(FromTable = outerIt.ToTable))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_SPECIAL_CHARACTERS_IN_NAMES",
+    "Name": "Avoid special characters in object names",
+    "Category": "Error Prevention",
+    "Description": "Object names should not contain special characters that can cause issues in DAX expressions or Power Query. Avoid: / \\ @ # $ % & * ! ? < > = + - \" ' : ; | [ ] { } ( ). Use spaces and alphanumeric characters only.",
+    "Severity": 2,
+    "Scope": "Table, Measure, DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "Name.Contains(\"/\") or Name.Contains(\"\\\\\") or Name.Contains(\"@\") or Name.Contains(\"#\") or Name.Contains(\"$\") or Name.Contains(\"%\") or Name.Contains(\"&\") or Name.Contains(\"*\") or Name.Contains(\"!\") or Name.Contains(\"?\") or Name.Contains(\"<\") or Name.Contains(\">\") or Name.Contains(\"=\") or Name.Contains(\"+\") or Name.Contains(\"-\") or Name.Contains(\":\") or Name.Contains(\";\") or Name.Contains(\"|\") or Name.Contains(\"[\") or Name.Contains(\"]\") or Name.Contains(\"{\") or Name.Contains(\"}\") or Name.Contains(\"(\") or Name.Contains(\")\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_THE_USERELATIONSHIP_FUNCTION_AND_RLS_AGAINST_THE_SAME_TABLE",
+    "Name": "Avoid the USERELATIONSHIP function and RLS against the same table",
+    "Category": "Error Prevention",
+    "Description": "The USERELATIONSHIP function may not be used against a table which also leverages row-level security (RLS). This will generate an error when using the particular measure in a visual. This rule will highlight the table which is used in a measure's USERELATIONSHIP function as well as RLS.\r\n\r\nReference: https://blog.crossjoin.co.uk/2013/05/10/userelationship-and-tabular-row-security/",
+    "Severity": 3,
+    "Scope": "Table, CalculatedTable",
+    "Expression": "Model.AllMeasures.Any(RegEx.IsMatch(Expression,\"(?i)USERELATIONSHIP\\s*\\(\\s*.+?(?=])\\]\\s*,\\s*'*\" + current.Name + \"'*\\[\"))\r\nand\r\nRowLevelSecurity.Any(it <> null)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_UNDERSCORES_IN_NAMES",
+    "Name": "Avoid underscores in object names",
+    "Category": "Formatting",
+    "Description": "Object names should use spaces instead of underscores for better readability in reports. Replace 'Sales_Amount' with 'Sales Amount'.",
+    "Severity": 1,
+    "Scope": "Table, Measure, DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "Name.Contains(\"_\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_USING_MANY-TO-MANY_RELATIONSHIPS",
+    "Name": "Avoid using many-to-many relationships",
+    "Category": "Performance",
+    "Description": "Using many-to-many relationships on tables can cause serious query performance degradation.",
+    "Severity": 2,
+    "Scope": "Table",
+    "Expression": "UsedInRelationships.Any(FromCardinality == \"Many\" and ToCardinality == \"Many\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_BOOLEAN_SHOULD_HAVE_FORMAT_STRING",
+    "Name": "Boolean measures should have a format string",
+    "Category": "Formatting",
+    "Description": "Boolean measures should have an explicit FormatString property set to ensure consistent formatting in reports.",
+    "Severity": 1,
+    "Scope": "Measure",
+    "Expression": "FormatString = \"\" and DataType = \"Boolean\"",
+    "FixExpression": "FormatString = \"\\\"TRUE\\\";\\\"TRUE\\\";\\\"FALSE\\\"\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "CALCULATION_GROUPS_WITH_NO_CALCULATION_ITEMS",
+    "Name": "Calculation groups with no calculation items",
+    "Category": "Developer Productivity",
+    "Description": "Calculation groups have no function unless they have calculation items.",
+    "Severity": 1,
+    "Scope": "CalculationGroup",
+    "Expression": "CalculationItems.Count == 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "COLUMN_REFERENCES_SHOULD_BE_QUALIFIED",
+    "Name": "Column references in calculated columns or measures should be fully qualified",
+    "Category": "Error Prevention",
+    "Description": "Using fully qualified column references makes it easier to distinguish between column and measure references, and also helps avoid certain errors. When referencing a column in DAX, first specify the table name, then specify the column name in square brackets.\r\nReference: https://www.elegantbi.com/post/top10bestpractices",
+    "Severity": 2,
+    "Scope": "Measure, KPI, TablePermission, CalculationItem",
+    "Expression": "DependsOn.Any(Key.ObjectType = \"Column\" and Value.Any(not FullyQualified))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MODEL_USING_DIRECT_QUERY_AND_NO_AGGREGATIONS",
+    "Name": "Consider using aggregations if using Direct Query in Power BI",
+    "Category": "Performance",
+    "Description": "If using Direct Query in Power BI Premium, you may want to consider using aggregations in order to boost performance.\r\nReference: https://docs.microsoft.com/power-bi/transform-model/desktop-aggregations.",
+    "Severity": 1,
+    "Scope": "Model",
+    "Expression": "Tables.Any(ObjectTypeName == \"Table (DirectQuery)\")\r\nand\r\n\n\nAllColumns.Any(AlternateOf != null) == false\r\nand \r\nDefaultPowerBIDataSourceVersion.ToString() == \"PowerBI_V3\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_POWERQUERY_TRANSFORMATIONS",
+    "Name": "Database tables should not have Power Query transformations",
+    "Category": "Performance",
+    "Description": "When using database sources (Snowflake, SQL Server, SAP HANA, Oracle, PostgreSQL, Teradata, DB2, etc.), avoid Power Query transformations (Table.AddColumn, Table.SelectRows, etc.). All transformations should be pushed down to the database using native SQL queries. Note: Table.SelectRows may be acceptable if used for incremental refresh (RangeStart/RangeEnd).",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "(Expression.IndexOf(\"Snowflake.Databases\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sql.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sql.Databases\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"SapHana.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Access.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"AnalysisServices.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"AnalysisServices.Databases\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"DB2.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Informix.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Odbc.DataSource\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Odbc.Query\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"OleDb.DataSource\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"OleDb.Query\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Oracle.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"PostgreSQL.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sybase.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Teradata.Database\", StringComparison.OrdinalIgnoreCase) >= 0) and Expression.IndexOf(\"Table.\", StringComparison.OrdinalIgnoreCase) >= 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "DATALIMIT_PARAMETER_EXISTS",
+    "Name": "DataLimit parameter should exist for development",
+    "Category": "Developer Productivity",
+    "Description": "A DataLimit parameter should be defined to limit data during local development (using TOP/LIMIT in queries). This improves refresh performance during development. The parameter should be optional (IsParameterQueryRequired=false), of type Text, and have EnableLoad set to false. Parameter can be named 'DataLimit' or 'pDataLimit'.",
+    "Severity": 1,
+    "Scope": "Model",
+    "Expression": "Tables.Any(Partitions.Any(Expression.IndexOf(\"Snowflake.Databases\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sql.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sql.Databases\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"SapHana.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Access.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"AnalysisServices.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"AnalysisServices.Databases\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"DB2.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Informix.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Odbc.DataSource\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Odbc.Query\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"OleDb.DataSource\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"OleDb.Query\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Oracle.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"PostgreSQL.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sybase.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Teradata.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"MySQL.Database\", StringComparison.OrdinalIgnoreCase) >= 0)) and not Expressions.Any((Name = \"DataLimit\" or Name = \"pDataLimit\") and Expression.IndexOf(\"IsParameterQuery=true\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.IndexOf(\"IsParameterQueryRequired=false\", StringComparison.OrdinalIgnoreCase) >= 0)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_AND_COLUMNS_DATETIME_SHOULD_HAVE_FORMAT_STRING",
+    "Name": "DateTime measures and columns should have a format string",
+    "Category": "Formatting",
+    "Description": "DateTime measures should have an explicit FormatString property set to ensure consistent formatting in reports.",
+    "Severity": 1,
+    "Scope": "Measure, DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "FormatString = \"\" and DataType = \"DateTime\"",
+    "FixExpression": "FormatString = \"dd-MMM-yy HH:MM:SS\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_DECIMAL_SHOULD_HAVE_FORMAT_STRING",
+    "Name": "Decimal measures should have a format string",
+    "Category": "Formatting",
+    "Description": "Decimal measures should have an explicit FormatString property set to ensure consistent formatting in reports.",
+    "Severity": 1,
+    "Scope": "Measure",
+    "Expression": "FormatString = \"\" and (DataType = \"Double\" or DataType = \"Decimal\")",
+    "FixExpression": "FormatString = \"#,0.00\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "DISABLE_ATTRIBUTE_HIERACHIES",
+    "Name": "Disable attribute hierachies to decrease processing",
+    "Category": "Performance",
+    "Description": "Disable Attribute hierarchies for hidden collumns. This will ensure faster processing.",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "not IsVisible\nand IsAvailableInMDX\nand not UsedInHierarchies.Any()\nand not UsedInVariations.Any()\nand not UsedInSortBy.Any()",
+    "FixExpression": "IsAvailableInMDX = false",
+    "CompatibilityLevel": 1400
+  },
+  {
+    "ID": "DISABLE_AUTO_DATE/TIME",
+    "Name": "Disable auto date/time",
+    "Category": "Performance",
+    "Description": "Provide your own Calendar tables instead of relying on Power BI Desktop's built-in auto date/time feature (go to File > Options and settings > Options > Current File > Data Load and remove the checkmark from \"Auto date/time\").",
+    "Severity": 3,
+    "Scope": "Model",
+    "Expression": "Tables.Any(HasAnnotation(\"__PBI_LocalDateTable\"))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "DISCOURAGE_IMPLICIT_MEASURES",
+    "Name": "Discourage Implicit Measures",
+    "Category": "Developer Productivity",
+    "Description": "Set 'Discourage Implicit Measures' to True on the Model to prevent users from creating implicit measures (automatic SUM, COUNT, etc.) in client tools. This encourages the use of explicit measures for better control and consistency.",
+    "Severity": 1,
+    "Scope": "Model",
+    "Expression": "DiscourageImplicitMeasures == false",
+    "FixExpression": "DiscourageImplicitMeasures = true",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_FLOATING_POINT_DATA_TYPES",
+    "Name": "Do not use floating point data types",
+    "Category": "Performance",
+    "Description": "The \"Double\" floating point data type should be avoided, as it can result in unpredictable roundoff errors and decreased performance in certain scenarios. Use \"Int64\" or \"Decimal\" where appropriate (but note that \"Decimal\" is limited to 4 digits after the decimal sign).",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "DataType = \"Double\"",
+    "FixExpression": "DataType = DataType.Decimal",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "EXPRESSION_RELIANT_OBJECTS_MUST_HAVE_AN_EXPRESSION",
+    "Name": "Expression-reliant objects must have an expression",
+    "Category": "Error Prevention",
+    "Description": "Calculated columns, calculation items and measures must have an expression. Without an expression, these objects will not show any values.",
+    "Severity": 2,
+    "Scope": "Measure, CalculatedColumn, CalculatedTable, CalculationItem",
+    "Expression": "string.IsNullOrWhiteSpace(Expression)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "HIDE_FOREIGN_KEY_COLUMNS",
+    "Name": "Hide foreign key columns",
+    "Category": "Formatting",
+    "Description": "Columns used on the Many side of a relationship should be hidden, as the related (dimension) table is likely the best place to apply a filter context.",
+    "Severity": 1,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "IsVisible and Model.Relationships.Any(FromColumn = outerIt)",
+    "FixExpression": "IsHidden = true",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "HIDE_NUMERIC_COLUMNS_USED_IN_MEASURES",
+    "Name": "Hide numeric columns used in measures",
+    "Category": "Formatting",
+    "Description": "Numeric columns that are already used in DAX measures should be hidden to prevent users from accidentally creating implicit measures (SUM, COUNT, etc.) in reports. Users should use the explicit measures instead for consistent calculations.",
+    "Severity": 1,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "IsVisible and (DataType = \"Double\" or DataType = \"Int64\" or DataType = \"Decimal\") and ReferencedBy.Measures.Any()",
+    "FixExpression": "IsHidden = true",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_INT_SHOULD_HAVE_FORMAT_STRING",
+    "Name": "Integer measures should have a format string",
+    "Category": "Formatting",
+    "Description": "Integer measures should have an explicit FormatString property set to ensure consistent formatting in reports.",
+    "Severity": 1,
+    "Scope": "Measure",
+    "Expression": "FormatString = \"\" and DataType = \"Int64\"",
+    "FixExpression": "FormatString = \"#,0\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MANY-TO-MANY_RELATIONSHIPS_SHOULD_BE_SINGLE-DIRECTION",
+    "Name": "Many-to-many relationships should be single-direction",
+    "Category": "Performance",
+    "Description": "Many-to-many relationships combined with bi-directional cross-filtering can cause severe performance degradation and ambiguous filter propagation. Use single-direction filtering for many-to-many relationships to ensure predictable query behavior, reduce model ambiguity, and improve DAX calculation performance.",
+    "Severity": 2,
+    "Scope": "Relationship",
+    "Expression": "FromCardinality == \"Many\"\n\r\nand\r\n\nToCardinality == \"Many\"\r\n\nand\r\n\nCrossFilteringBehavior == \"BothDirections\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MARK_PRIMARY_KEYS",
+    "Name": "Mark primary keys",
+    "Category": "Formatting",
+    "Description": "Set the 'Key' property to 'True' for primary key columns within the column properties.",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "UsedInRelationships.Any(ToTable.Name == current.Table.Name and ToColumn.Name == current.Name and ToCardinality == \"One\")\r\n\nand\r\n\nIsKey == false\r\nand\r\ncurrent.Table.DataCategory != \"Time\"",
+    "FixExpression": "IsKey = true",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURE_REFERENCES_SHOULD_BE_UNQUALIFIED",
+    "Name": "Measure references should be unqualified",
+    "Category": "Error Prevention",
+    "Description": "Using unqualified measure references makes it easier to distinguish between column and measure references, and also helps avoid certain errors. When referencing a measure using DAX, do not specify the table name. Use only the measure name in square brackets.\r\nReference: https://www.elegantbi.com/post/top10bestpractices",
+    "Severity": 2,
+    "Scope": "Measure, CalculatedColumn, CalculatedTable, KPI, CalculationItem",
+    "Expression": "DependsOn.Any(Key.ObjectType = \"Measure\" and Value.Any(FullyQualified))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_SHOULD_HAVE_DISPLAY_FOLDERS",
+    "Name": "Measures should be organized in display folders",
+    "Category": "Developer Productivity",
+    "Description": "All measures should be organized into display folders for better navigation and organization in client tools like Power BI. In Power BI Desktop, go to Model View, click a measure in the Fields pane, select 'Display folder', and type or select a folder name. Suggested folder names: 'Totals', 'Ratios', 'KPIs', 'Time Intelligence', etc.",
+    "Severity": 1,
+    "Scope": "Measure",
+    "Expression": "DisplayFolder = \"\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_SHOULD_NOT_BE_DIRECT_REFERENCES_OF_OTHER_MEASURES",
+    "Name": "Measures should not be direct references of other measures",
+    "Category": "Developer Productivity",
+    "Description": "This rule identifies measures which are simply a reference to another measure. As an example, consider a model with two measures: [MeasureA] and [MeasureB]. This rule would be triggered for MeasureB if MeasureB's DAX was MeasureB:=[MeasureA]. Such duplicative measures should be removed.",
+    "Severity": 2,
+    "Scope": "Measure",
+    "Expression": "Model.AllMeasures.Any(DaxObjectName == current.Expression)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_USING_TIME_INTELLIGENCE_AND_MODEL_IS_USING_DIRECT_QUERY",
+    "Name": "Measures using time intelligence and model is using Direct Query",
+    "Category": "Performance",
+    "Description": "At present, time intelligence functions are known to not perform as well when using Direct Query. If you are having performance issues, you may want to try alternative solutions such as adding columns in the fact table that show previous year or previous month data.",
+    "Severity": 1,
+    "Scope": "Measure, CalculationItem",
+    "Expression": "Model.Tables.Any(ObjectTypeName == \"Table (DirectQuery)\")\r\nand\r\n(\r\nRegEx.IsMatch(Expression,\"CLOSINGBALANCEMONTH\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"CLOSINGBALANCEQUARTER\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"CLOSINGBALANCEYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"DATEADD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"DATESBETWEEN\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"DATESINPERIOD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"DATESMTD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"DATESQTD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"DATESYTD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"ENDOFMONTH\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"ENDOFQUARTER\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"ENDOFYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"FIRSTDATE\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"FIRSTNONBLANK\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"FIRSTNONBLANKVALUE\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"LASTDATE\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"LASTNONBLANK\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"LASTNONBLANKVALUE\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"NEXTDAY\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"NEXTMONTH\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"NEXTQUARTER\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"NEXTYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"OPENINGBALANCEMONTH\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"OPENINGBALANCEQUARTER\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"OPENINGBALANCEYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"PARALLELPERIOD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"PREVIOUSDAY\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"PREVIOUSMONTH\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"PREVIOUSQUARTER\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"PREVIOUSYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"SAMEPERIODLASTYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"STARTOFMONTH\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"STARTOFQUARTER\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"STARTOFYEAR\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"TOTALMTD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"TOTALQTD\\s*\\(\")\r\nor\r\nRegEx.IsMatch(Expression,\"TOTALYTD\\s*\\(\")\r\n)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MINIMIZE_POWER_QUERY_TRANSFORMATIONS",
+    "Name": "Minimize Power Query transformations",
+    "Category": "Performance",
+    "Description": "Minimize Power Query transformations in order to improve model processing performance. It is a best practice to offload these transformations to the data warehouse if possible. Also, please check whether query folding is occurring within your model. Please reference the article below for more information on query folding. Reference: https://docs.microsoft.com/power-query/power-query-folding.",
+    "Severity": 1,
+    "Scope": "Partition",
+    "Expression": "SourceType.ToString() = \"M\" and (Expression.Contains(\"Table.Combine(\") or Expression.Contains(\"Table.Join(\") or Expression.Contains(\"Table.NestedJoin(\") or Expression.Contains(\"Table.AddColumn(\") or Expression.Contains(\"Table.Group(\") or Expression.Contains(\"Table.Sort(\") or Expression.Contains(\"Table.Pivot(\") or Expression.Contains(\"Table.Unpivot(\") or Expression.Contains(\"Table.UnpivotOtherColumns(\") or Expression.Contains(\"Table.Distinct(\") or Expression.Contains(\"Value.NativeQuery\") or Expression.Contains(\"OleDb.Query\") or Expression.Contains(\"Odbc.Query\"))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MODEL_SHOULD_HAVE_A_DATE_TABLE",
+    "Name": "Model should have a date table",
+    "Category": "Performance",
+    "Description": "Generally speaking, models should generally have a date table. Models that do not have a date table generally are not taking advantage of features such as time intelligence or may not have a properly structured architecture.",
+    "Severity": 2,
+    "Scope": "Model",
+    "Expression": "Tables.Any(DataCategory == \"Time\" && Columns.Any(IsKey == true && DataType == \"DateTime\")) == false",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MONTH_(AS_A_STRING)_MUST_BE_SORTED",
+    "Name": "Month (as a string) must be sorted",
+    "Category": "Developer Productivity",
+    "Description": "This rule highlights month columns which are strings and are not sorted. If left unsorted, they will sort alphabetically (i.e. April, August...). Make sure to sort such columns so that they sort properly (January, February, March...).",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "Name.ToUpper().Contains(\"MONTH\")\r\nand\r\n! Name.ToUpper().Contains(\"MONTHS\") \r\nand \r\n\n\nDataType == DataType.String \r\nand \r\nSortByColumn == null",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "AVOID_DUPLICATE_MEASURES",
+    "Name": "No two measures should have the same definition",
+    "Category": "Developer Productivity",
+    "Description": "Two measures with different names and defined by the same DAX expression should be avoided to reduce redundancy.",
+    "Severity": 2,
+    "Scope": "Measure",
+    "Expression": "Model.AllMeasures.Any(Expression.Replace(\" \",\"\").Replace(\"\\n\",\"\").Replace(\"\\r\",\"\").Replace(\"\\t\",\"\") = outerIt.Expression.Replace(\" \",\"\").Replace(\"\\n\",\"\").Replace(\"\\r\",\"\").Replace(\"\\t\",\"\") and it <> outerIt)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "NAMES_SHOULD_BE_TITLE_CASE",
+    "Name": "Object names should be Title Case",
+    "Category": "Formatting",
+    "Description": "Table, Column, and measure names should follow Title Case naming convention (start with an uppercase letter). For example, use 'Sales Amount' instead of 'sales amount'.",
+    "Severity": 1,
+    "Scope": "Table, Measure, DataColumn, CalculatedColumn, CalculatedTable, CalculatedTableColumn",
+    "Expression": "Name.Length > 0 and char.IsLower(Name[0])",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "OBJECTS_SHOULD_HAVE_DESCRIPTIONS",
+    "Name": "Objects should have descriptions",
+    "Category": "Developer Productivity",
+    "Description": "Tables should have descriptions to document their purpose and data source. In Power BI Desktop, go to Model View, select a table, and add a description in the Properties pane.",
+    "Severity": 1,
+    "Scope": "Table",
+    "Expression": "Description = \"\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "OBJECTS_SHOULD_NOT_START_OR_END_WITH_A_SPACE",
+    "Name": "Objects should not start or end with a space",
+    "Category": "Formatting",
+    "Description": "Unintentionally leaving a trailing space in an object name is a common occurrence when copying/duplicating objects.",
+    "Severity": 1,
+    "Scope": "Model, Table, Measure, Hierarchy, Perspective, Partition, DataColumn, CalculatedColumn",
+    "Expression": "Name.StartsWith(\" \") or Name.EndsWith(\" \")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "MEASURES_PERCENTAGE_SHOULD_HAVE_FORMAT_STRING",
+    "Name": "Percentage measures should have a format string",
+    "Category": "Formatting",
+    "Description": "Percentage measures should have an explicit FormatString property set to ensure consistent formatting in reports.",
+    "Severity": 1,
+    "Scope": "Measure",
+    "Expression": "FormatString.Contains(\"%\") and FormatString <> \"#,0.0%;-#,0.0%;#,0.0%\" and FormatString <> \"#,0.00%;-#,0.00%;#,0.00%\" and FormatString <> \"#,0.000%;-#,0.000%;#,0.000%\" and FormatString <> \"#,0.0000%;-#,0.0000%;#,0.0000%\"",
+    "FixExpression": "FormatString = \"#,0.0%;-#,0.0%;#,0.0%\"",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "POWERQUERY_QUERIES_SHOULD_BE_GROUPED",
+    "Name": "Power Query queries should be organized into groups",
+    "Category": "Developer Productivity",
+    "Description": "Power Query queries should be organized into groups (folders) for better maintainability and organization. In Power Query Editor, right-click and select 'Move To Group' to organize queries. Suggested group names: 'Data' (for data tables), 'Parameters' (for parameters), 'Staging' (for intermediate queries), 'Reference' (for lookup tables), 'Functions' (for reusable M functions).",
+    "Severity": 1,
+    "Scope": "Model",
+    "Expression": "Tables.Any(Partitions.Any(SourceType = \"M\" and QueryGroup = null)) or Expressions.Any(QueryGroup = null and Expression.IndexOf(\"powerbi://\", StringComparison.OrdinalIgnoreCase) < 0)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "REDUCE_USAGE_OF_LONG-LENGTH_COLUMNS_WITH_HIGH_CARDINALITY",
+    "Name": "Reduce usage of long-length columns with high cardinality",
+    "Category": "Performance",
+    "Description": "It is best to avoid lengthy text columns. This is especially true if the column has many unique values. These types of columns can cause longer processing times, bloated model sizes, as well as slower user queries. Long length is defined as more than 100 characters.",
+    "Severity": 2,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "Convert.ToInt64(GetAnnotation(\"LongLengthRowCount\")) > 500000",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE",
+    "Name": "Relationship columns should be of integer data type",
+    "Category": "Performance",
+    "Description": "It is a best practice for relationship columns to be of integer data type. This applies not only to data warehousing but data modeling as well.",
+    "Severity": 1,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "UsedInRelationships.Any()\n\nand \n\nDataType != DataType.Int64",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "RELATIONSHIP_COLUMNS_SAME_DATA_TYPE",
+    "Name": "Relationship columns should be of the same data type",
+    "Category": "Error Prevention",
+    "Description": "Columns used in a relationship should be of the same data type. Ideally, they will be of integer data type (see the related rule '[Formatting] Relationship columns should be of integer data type'). Having columns within a relationship which are of different data types may lead to various issues.",
+    "Severity": 3,
+    "Scope": "Relationship",
+    "Expression": "FromColumn.DataType != ToColumn.DataType",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "REMOVE_REDUNDANT_COLUMNS_IN_RELATED_TABLES",
+    "Name": "Remove redundant columns in related tables",
+    "Category": "Performance",
+    "Description": "Removing unnecessary columns reduces model size and speeds up data loading.",
+    "Severity": 1,
+    "Scope": "DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "UsedInRelationships.Any() == false \r\nand\r\nModel.AllColumns.Any(Name == current.Name and Table.Name != current.Table.Name and Table.UsedInRelationships.Any(FromTable.Name == current.Table.Name))",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_AMT_INSTEAD_OF_AMOUNT",
+    "Name": "Use 'Amt' instead of 'Amount' in names",
+    "Category": "Formatting",
+    "Description": "For shorter and more consistent naming, use 'Amt' instead of 'Amount' in column and measure names.",
+    "Severity": 1,
+    "Scope": "Measure, DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "Name.IndexOf(\"Amount\", StringComparison.OrdinalIgnoreCase) >= 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_QTY_INSTEAD_OF_QUANTITY",
+    "Name": "Use 'Qty' instead of 'Quantity' in names",
+    "Category": "Formatting",
+    "Description": "For shorter and more consistent naming, use 'Qty' instead of 'Quantity' in column and measure names.",
+    "Severity": 1,
+    "Scope": "Measure, DataColumn, CalculatedColumn, CalculatedTableColumn",
+    "Expression": "Name.IndexOf(\"Quantity\", StringComparison.OrdinalIgnoreCase) >= 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_THE_DIVIDE_FUNCTION_FOR_DIVISION",
+    "Name": "Use DIVIDE function instead of division operator",
+    "Category": "Error Prevention",
+    "Description": "Avoid using the division operator (/) in DAX expressions. Use the DIVIDE function instead, which handles division by zero gracefully and returns a blank or alternate result. Example: Replace 'A / B' with 'DIVIDE(A, B)'.",
+    "Severity": 2,
+    "Scope": "Measure, CalculatedColumn, CalculatedTable, CalculationItem",
+    "Expression": "RegEx.IsMatch(Expression,\"\\]\\s*\\/(?!\\/)(?!\\*)\")\r\nor\r\nRegEx.IsMatch(Expression,\"\\)\\s*\\/(?!\\/)(?!\\*)\")",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_PARAMETERS_FOR_ADODOTNET_QUERY",
+    "Name": "Use parameters for AdoDotNet.Query",
+    "Category": "Developer Productivity",
+    "Description": "AdoDotNet.Query should use a Power Query parameter for the query instead of a hardcoded SQL string. This improves maintainability and makes it easier to manage queries across environments.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "Expression.IndexOf(\"AdoDotNet.Query\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.Substring(Expression.IndexOf(\"AdoDotNet.Query\", StringComparison.OrdinalIgnoreCase)).Substring(Expression.Substring(Expression.IndexOf(\"AdoDotNet.Query\", StringComparison.OrdinalIgnoreCase)).IndexOf(\",\") + 1).IndexOf(\", \" + Convert.ToChar(34).ToString()) >= 0 and Expression.Substring(Expression.IndexOf(\"AdoDotNet.Query\", StringComparison.OrdinalIgnoreCase)).Substring(Expression.Substring(Expression.IndexOf(\"AdoDotNet.Query\", StringComparison.OrdinalIgnoreCase)).IndexOf(\",\") + 1).IndexOf(\", #\" + Convert.ToChar(34).ToString()) < 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_PARAMETERS_FOR_ODBC_QUERY",
+    "Name": "Use parameters for Odbc.Query",
+    "Category": "Developer Productivity",
+    "Description": "Odbc.Query should use a Power Query parameter for the query instead of a hardcoded SQL string. This improves maintainability and makes it easier to manage queries across environments.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "Expression.IndexOf(\"Odbc.Query\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.Substring(Expression.IndexOf(\"Odbc.Query\", StringComparison.OrdinalIgnoreCase)).IndexOf(\", \" + Convert.ToChar(34).ToString()) >= 0 and Expression.Substring(Expression.IndexOf(\"Odbc.Query\", StringComparison.OrdinalIgnoreCase)).IndexOf(\", #\" + Convert.ToChar(34).ToString()) < 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_PARAMETERS_FOR_OLEDB_QUERY",
+    "Name": "Use parameters for OleDb.Query",
+    "Category": "Developer Productivity",
+    "Description": "OleDb.Query should use a Power Query parameter for the query instead of a hardcoded SQL string. This improves maintainability and makes it easier to manage queries across environments.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "Expression.IndexOf(\"OleDb.Query\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.Substring(Expression.IndexOf(\"OleDb.Query\", StringComparison.OrdinalIgnoreCase)).IndexOf(\", \" + Convert.ToChar(34).ToString()) >= 0 and Expression.Substring(Expression.IndexOf(\"OleDb.Query\", StringComparison.OrdinalIgnoreCase)).IndexOf(\", #\" + Convert.ToChar(34).ToString()) < 0",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_PARAMETERS_FOR_SQL_DATABASE_QUERY",
+    "Name": "Use parameters for SQL database queries",
+    "Category": "Developer Productivity",
+    "Description": "SQL database connections should use a Power Query parameter for the Query option instead of a hardcoded SQL string. This improves maintainability and makes it easier to manage queries across environments.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "(Expression.IndexOf(\"DB2.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Informix.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"MySQL.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Oracle.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"PostgreSQL.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sql.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Sybase.Database\", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"Teradata.Database\", StringComparison.OrdinalIgnoreCase) >= 0) and (Expression.IndexOf(\"SELECT \", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"EXEC \", StringComparison.OrdinalIgnoreCase) >= 0 or Expression.IndexOf(\"CALL \", StringComparison.OrdinalIgnoreCase) >= 0)",
+    "CompatibilityLevel": 1200
+  },
+  {
+    "ID": "USE_PARAMETERS_FOR_NATIVE_QUERY",
+    "Name": "Use parameters for Value.NativeQuery",
+    "Category": "Developer Productivity",
+    "Description": "Value.NativeQuery function should use a Power Query parameter for the query instead of a hardcoded SQL string. This improves maintainability and makes it easier to manage queries across environments.",
+    "Severity": 2,
+    "Scope": "Partition",
+    "Expression": "Expression.IndexOf(\"Value.NativeQuery\", StringComparison.OrdinalIgnoreCase) >= 0 and Expression.Substring(Expression.IndexOf(\"Value.NativeQuery\", StringComparison.OrdinalIgnoreCase)).IndexOf(\", \" + Convert.ToChar(34).ToString()) >= 0 and Expression.Substring(Expression.IndexOf(\"Value.NativeQuery\", StringComparison.OrdinalIgnoreCase)).IndexOf(\", #\" + Convert.ToChar(34).ToString()) < 0",
+    "CompatibilityLevel": 1200
+  }
+]

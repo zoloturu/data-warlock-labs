@@ -1,0 +1,5 @@
+Total Sales for Brasil :=
+CALCULATE (
+    SUM ( Sales[Amount] ),
+    Sales[Country] = "Brasil"
+)

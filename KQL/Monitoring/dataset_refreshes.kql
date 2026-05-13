@@ -1,0 +1,19 @@
+SemanticModelLogs
+| where OperationName == "CommandEnd"
+| where EventText has "<Refresh" or EventText has "\"refresh\":" 
+| extend Command = parse_json(EventText)
+| extend RefreshType = coalesce(
+    tostring(Command.refresh.type), 
+    extract(@"type=""([^""]+)""", 1, EventText),
+    "Standard/UI"
+  )
+| project 
+    Timestamp, 
+    ItemName, 
+    RefreshType,
+    Status, 
+    DurationMs, 
+    CpuTimeMs,
+    ExecutingUser,
+    EventText
+| order by Timestamp desc

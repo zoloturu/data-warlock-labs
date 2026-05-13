@@ -1,0 +1,13 @@
+Is Amount Greater Than First Transaction =
+IF (
+    Sales[Amount] >
+        CALCULATE (
+            MIN ( Sales[Amount] ),
+            FILTER (
+                Sales,
+                Sales[CustomerID] = EARLIEST ( Sales[CustomerID] )
+            )
+        ),
+    TRUE(),
+    FALSE()
+)
