@@ -1,0 +1,81 @@
+DEFINE
+	VAR __querygroups = SELECTCOLUMNS(
+							INFO.QUERYGROUPS(),
+							"QueryGroupID", [ID],
+							"FolderName", [Folder],
+							"FolderDescription", [Description]
+						)
+	//Expressions which are not materialized
+	VAR __expressions = SELECTCOLUMNS(
+					INFO.EXPRESSIONS(),
+					"QueryName",[Name],
+					"MExpression", [Expression],
+					"Description", [Description],
+					"QueryGroupID", [QueryGroupID]
+				 )
+
+
+	VAR __expressions2 = SELECTCOLUMNS(
+			            NATURALLEFTOUTERJOIN(
+			            	__expressions,
+			                __querygroups
+
+			            ),
+			            "FolderName", [FolderName],
+			            "FolderDescription", [FolderDescription],
+			            "QueryName", [QueryName],
+			            "Expression", [MExpression],
+			            "Description", [Description]
+			         )
+	//Expressions which are materialized		         
+	VAR __partitions = 
+		SELECTCOLUMNS(
+			FILTER(
+				INFO.PARTITIONS(),
+				[QueryDefinition] <> ""
+				&& NOT [Type] IN {2,7} //2 - calculated expression, 7 - calculation group. Information - https://learn.microsoft.com/en-us/dotnet/api/microsoft.analysisservices.tabular.partitionsourcetype?view=analysisservices-dotnet
+			),
+			"QueryGroupID", [QueryGroupID],
+			"QueryName",[Name],
+			"Expression", [QueryDefinition],
+			"Description", [Description]
+		 )
+
+	VAR __partitions2 = 
+		SELECTCOLUMNS(
+			NATURALLEFTOUTERJOIN(__partitions, __querygroups),
+			"FolderName", [FolderName],
+			"FolderDescription", [FolderDescription],
+			"QueryName",[QueryName],
+			"Expression", [Expression],
+			"Description", [Description]
+		)
+		
+	VAR __tables =
+		SELECTCOLUMNS(
+			INFO.TABLES(),
+			"TableID", [ID],
+			"TableName", [Name],
+			"Description", [Description]
+		)
+	
+	//Expressions which have incremental refresh. They are not fully specified in partitions, so have to load them separately
+	VAR __refreshpolicies =
+		SELECTCOLUMNS(
+			INFO.REFRESHPOLICIES(),
+			"TableID", [TableID],
+			"Expression", [SourceExpression]
+		 )
+	
+	VAR __refreshpolicies2 = 
+		SELECTCOLUMNS(
+			NATURALINNERJOIN(__tables, __refreshpolicies),
+			"FolderName", "",
+			"FolderDescription", "",		
+			"QueryName", [TableName],
+			"Expression", [Expression],
+			"Description", [Description]
+		)
+			
+EVALUATE 
+	UNION(__expressions2, __partitions2, __refreshpolicies2)

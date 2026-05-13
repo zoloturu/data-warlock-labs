@@ -1,0 +1,15 @@
+//Version 1
+
+BlankTable = { BLANK() }
+
+
+
+//Version 2
+
+BlankTable =
+DATATABLE (
+    "Column1", STRING,
+    {
+        { BLANK() }
+    }
+)

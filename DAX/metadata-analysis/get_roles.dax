@@ -1,0 +1,53 @@
+DEFINE
+	VAR __roles = SELECTCOLUMNS(
+						INFO.ROLES(),
+						"RoleID", [ID],
+						"RoleName", [Name],
+						"RoleDescription", [Description],
+						"RoleModelPermission", [ModelPermission]
+				  )
+	
+	VAR __rules = SELECTCOLUMNS(
+						INFO.TABLEPERMISSIONS(),
+						"RoleID", [RoleID],
+
+						"TableID", [TableID],
+						"FilterExpression", [FilterExpression],
+						"State", [State],
+						"ErrorMessage", [ErrorMessage],
+						"MetadataPermission", [MetadataPermission]
+					)
+
+	VAR __rulesAndRoles =  SELECTCOLUMNS(
+					            NATURALLEFTOUTERJOIN( 
+					                __roles,
+					                __rules
+					            ),
+					            "RoleName", [RoleName],
+					            "TableID", [TableID],
+					            "FilterExpression", [FilterExpression],
+					            "State", [State],
+					            "ErrorMessage", [ErrorMessage],
+					            "MetadataPermission", [MetadataPermission]
+					         )
+	VAR __tables = SELECTCOLUMNS(
+						INFO.TABLES(),
+						"TableID", [ID],
+						"TableName", [Name]
+					)
+	
+	VAR __result = SELECTCOLUMNS(
+						NATURALINNERJOIN( 
+			                __rulesAndRoles,
+			                __tables
+			            ),
+						"TableName", [TableName],
+			            "RoleName", [RoleName],
+			            "FilterExpression", [FilterExpression],
+			            "State", [State],
+			            "ErrorMessage", [ErrorMessage],
+			            "MetadataPermission", [MetadataPermission]
+			        )
+	
+EVALUATE 
+	__result

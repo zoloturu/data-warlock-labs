@@ -1,0 +1,37 @@
+DEFINE 
+	VAR __policies = SELECTCOLUMNS(
+						INFO.REFRESHPOLICIES(),
+						"TableID", [TableID],
+						"PolicyType", [PolicyType],
+						"RollingWindowGranularity", [RollingWindowGranularity],
+						"RollingWindowPeriods", [RollingWindowPeriods],
+						"IncrementalGranularity", [IncrementalGranularity],
+						"IncrementalPeriods", [IncrementalPeriods],
+						"IncrementalPeriodsOffset", [IncrementalPeriodsOffset],
+						"PollingExpression", [PollingExpression],
+						"SourceExpression", [SourceExpression]
+					 )
+	VAR __tables = SELECTCOLUMNS(
+						INFO.VIEW.TABLES(),
+						"TableID", [ID],
+						"TableName", [Name]
+				   )
+					 
+VAR __result = 
+        SELECTCOLUMNS(
+            NATURALLEFTOUTERJOIN( 
+                __policies,
+                __tables
+            ),
+            "TableName",[TableName],
+            "PolicyType",[PolicyType],
+            "RollingWindowGranularity",[RollingWindowGranularity],
+			"ArchiveDataStarting",[RollingWindowPeriods],
+            "IncrementalGranularity", [IncrementalGranularity],
+            "IncrementallyRefreshDataStarting", [IncrementalPeriods],
+            "OnlyRefreshCompleteDays", [IncrementalPeriodsOffset],
+            "DetectDataChanges", [PollingExpression],
+            "SourceExpression", [SourceExpression]
+        )
+EVALUATE
+    __result

@@ -1,0 +1,10 @@
+table 'Time Intelligence'
+  isCalculationGroup
+
+  calculationItem 'YTD'
+    expression:
+      CALCULATE(
+        SELECTEDMEASURE(),
+        DATESYTD('Calendar'[Date])
+      )
+    formatString = "0.00%"

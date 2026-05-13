@@ -1,0 +1,8 @@
+table 'Sales'
+  measure 'Total Sales' = SUM('Sales'[SaleAmount])
+    formatString = "$#,##0.00;($#,##0.00);$#,##0.00"
+    kpi
+      targetExpression = [SalesTarget]
+      statusExpression = IF([Total Sales] > [SalesTarget], 1, 0)
+      statusGraphic = "Arrow"
+    annotation PBI_FormatHint = 2

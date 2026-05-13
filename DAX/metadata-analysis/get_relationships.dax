@@ -1,0 +1,16 @@
+
+EVALUATE 
+	SELECTCOLUMNS(
+		INFO.VIEW.RELATIONSHIPS(),
+		"IsActive", [IsActive],
+		"CrossFilteringBehavior", [CrossFilteringBehavior],
+		"RelyOnReferentialIntegrity", [RelyOnReferentialIntegrity],
+		"FromTable", [FromTable],
+		"FromColumn", [FromColumn],
+		"FromCardinality", [FromCardinality],
+		"ToTable", [ToTable],
+		"ToColumn", [ToColumn],
+		"ToCardinality", [ToCardinality],
+		"State", [State],
+		"SecurityFilteringBehavior", [SecurityFilteringBehavior]
+	)

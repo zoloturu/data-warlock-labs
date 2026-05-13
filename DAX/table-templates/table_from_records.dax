@@ -1,0 +1,12 @@
+MyTable =
+DATATABLE (
+    "OrderDate",     DATETIME,
+    "Amount",        DOUBLE,
+    "Quantity",      INTEGER,
+    "IsActive",      BOOLEAN,
+    "Comment",       STRING,
+    {
+        { DATE(2025, 1, 1), 123.45, 10, TRUE(),  "First record" },
+        { DATE(2025, 1, 2),  87.90,  5, FALSE(), "Second record" }
+    }
+)
